@@ -1,0 +1,820 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Translate — Tarjuma</title>
+  <link rel="stylesheet" href="style.css">
+
+  <!-- Tesseract.js for FREE in-browser OCR (reads text from photos) -->
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+</head>
+
+<body>
+
+  <div class="cursor-dot" id="cursorDot"></div>
+  <div class="cursor-ring" id="cursorRing"></div>
+  <div class="page-transition" id="pageTransition"></div>
+
+  <!-- NAV -->
+  <nav class="site-nav scrolled" id="siteNav">
+    <a class="nav-logo" href="index.html"><img src="Logo.png" alt="Tarjuma" style="filter:none;"></a>
+    <ul class="nav-menu" id="navMenu">
+      <li><a href="index.html">Home</a></li>
+      <li><a href="about.html">About</a></li>
+      <li><a href="translator.html" class="active">Translate</a></li>
+      <li><a href="contact.html">Contact</a></li>
+      <li><a href="feedback.html">Feedback</a></li>
+    </ul>
+    <div class="nav-hamburger" id="hamburger"><span></span><span></span><span></span></div>
+  </nav>
+
+  <!-- TYPEWRITER HERO -->
+  <header class="translator-hero">
+
+    <h1>Poetry Translator</h1>
+    <p>Type or photograph a poem in any language — get phonetic pronunciation<br>
+      and English meaning line by line, then listen to it spoken aloud.</p>
+  </header>
+
+  <!-- MAIN -->
+  <main class="translator-wrapper">
+
+    <!-- HOW IT WORKS -->
+    <div class="how-bar">
+      <div class="how-step">
+        <div class="how-num">1</div>
+        <div class="how-text">
+          <div class="how-title">PASTE OR PHOTOGRAPH</div>
+          <div class="how-desc">Type the poem or upload a photo</div>
+        </div>
+      </div>
+      <div class="how-step">
+        <div class="how-num">2</div>
+        <div class="how-text">
+          <div class="how-title">SELECT LANGUAGE</div>
+          <div class="how-desc">Pick the original poem's language</div>
+        </div>
+      </div>
+      <div class="how-step">
+        <div class="how-num">3</div>
+        <div class="how-text">
+          <div class="how-title">TRANSLATE</div>
+          <div class="how-desc">Get phonetics + English meaning</div>
+        </div>
+      </div>
+      <div class="how-step">
+        <div class="how-num">4</div>
+        <div class="how-text">
+          <div class="how-title">LISTEN &amp; MIMIC</div>
+          <div class="how-desc">Press Listen to hear pronunciation</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="translator-layout">
+
+      <!-- INPUT PANEL -->
+      <div class="panel">
+        <div class="panel-header">
+          <span class="panel-title">Input Poem</span>
+          <select class="lang-select" id="langSelect">
+            <optgroup label="— Select source language —">
+              <option value="ar">Arabic / عربي</option>
+              <option value="fa">Persian / فارسی</option>
+              <option value="ur">Urdu / اردو</option>
+              <option value="pa">Punjabi / ਪੰਜਾਬੀ</option>
+              <option value="hi">Hindi / हिंदी</option>
+              <option value="sa">Sanskrit / संस्कृत</option>
+              <option value="tr">Turkish / Türkçe</option>
+              <option value="zh">Chinese / 中文</option>
+              <option value="ja">Japanese / 日本語</option>
+              <option value="ko">Korean / 한국어</option>
+              <option value="ru">Russian / Русский</option>
+              <option value="el">Greek / Ελληνικά</option>
+              <option value="la">Latin</option>
+              <option value="es">Spanish</option>
+              <option value="fr">French</option>
+              <option value="de">German</option>
+              <option value="it">Italian</option>
+              <option value="pt">Portuguese</option>
+            </optgroup>
+          </select>
+        </div>
+        <div class="panel-body">
+
+          <!-- TABS -->
+          <div class="input-tabs">
+            <button class="tab-btn active" id="tabText" onclick="switchTab('text')">✏ Type / Paste</button>
+            <button class="tab-btn" id="tabPhoto" onclick="switchTab('photo')">📷 Photo / Image</button>
+          </div>
+
+          <!-- TEXT -->
+          <div id="textMode">
+            <textarea id="poemInput"
+              placeholder="Paste your poem here, line by line…&#10;&#10;Example (Persian):&#10;بشنو این نی چون شکایت می‌کند&#10;از جدایی‌ها حکایت می‌کند"></textarea>
+          </div>
+
+          <!-- PHOTO -->
+          <div id="photoMode" style="display:none;">
+            <div class="photo-drop-zone" id="dropZone" onclick="document.getElementById('photoFileInput').click()"
+              ondragover="onDragOver(event)" ondragleave="onDragLeave(event)" ondrop="onDrop(event)">
+              <div class="drop-icon">📷</div>
+              <p class="drop-text">CLICK TO UPLOAD OR DRAG &amp; DROP</p>
+              <p class="drop-sub">JPG · PNG · WEBP<br>Text is extracted automatically from the image</p>
+            </div>
+            <div id="photoPreview" style="display:none;"></div>
+            <input type="file" id="photoFileInput" accept="image/jpeg,image/png,image/webp,image/gif"
+              onchange="handleFileSelect(this.files[0])">
+            <div class="ocr-progress" id="ocrProgress">
+              <span class="ocr-label" id="ocrLabel">Reading text from image…</span>
+              <div class="ocr-bar-wrap">
+                <div class="ocr-bar" id="ocrBar"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="input-actions">
+            <span class="char-count" id="charCount">0 characters</span>
+            <button class="translate-btn" id="translateBtn" onclick="translatePoem()">✦ Translate</button>
+          </div>
+          <div id="errorMsg" class="error-msg" style="display:none;"></div>
+
+        </div>
+      </div>
+
+      <!-- OUTPUT PANEL -->
+      <div class="panel">
+        <div class="panel-header">
+          <span class="panel-title">Phonetics &amp; Translation</span>
+          <span class="panel-title" id="detectedLang" style="opacity:0.5; font-size:0.6rem;"></span>
+        </div>
+        <div class="panel-body">
+
+          <!-- TTS CONTROLS (shown after translation) -->
+          <div class="tts-bar" id="ttsBar">
+            <span class="tts-bar-label">🔊 VOICE</span>
+            <select class="voice-select" id="voiceSelect"></select>
+            <span class="tts-bar-label">SPEED</span>
+            <select class="speed-select" id="speedSelect">
+              <option value="0.6">Very Slow</option>
+              <option value="0.8">Slow</option>
+              <option value="1.0" selected>Normal</option>
+              <option value="1.3">Fast</option>
+            </select>
+            <button class="listen-all-btn" id="listenAllBtn" onclick="speakAll()">▶ Full Poem</button>
+          </div>
+
+          <div id="resultsArea">
+            <div class="result-placeholder">
+              <div class="big-icon">🖋️</div>
+              <p>Your poem will appear here —<br>original script, phonetic pronunciation,<br>English translation, and
+                audio</p>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+    </div><!-- /layout -->
+
+    <!-- EXAMPLES -->
+    <div class="examples-section">
+      <h3>✦ QUICK EXAMPLES — CLICK TO LOAD</h3>
+      <div class="example-chips">
+        <div class="chip" onclick="loadExample('rumi')">🌹 Persian — Rumi</div>
+        <div class="chip" onclick="loadExample('ghalib')">✍ Urdu — Ghalib</div>
+        <div class="chip" onclick="loadExample('bulleh')">🎶 Punjabi — Bulleh Shah</div>
+        <div class="chip" onclick="loadExample('kabir')">🪔 Hindi — Kabir</div>
+        <div class="chip" onclick="loadExample('hafez')">📜 Persian — Hafez</div>
+        <div class="chip" onclick="loadExample('mirabai')">🌸 Hindi — Mirabai</div>
+      </div>
+    </div>
+
+    <!-- NOTE -->
+    <div class="note-box">
+      <strong>How this works:</strong> Translation is powered by the free MyMemory translation service (no sign-up
+      needed).
+      Phonetic romanization is generated from the translated lines automatically.
+      For photo input, Tesseract.js reads the text from your image entirely in your browser — nothing is uploaded to any
+      server.
+      Audio playback uses your browser's built-in text-to-speech engine.
+    </div>
+
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-brand"><img src="Logo.png" alt="Tarjuma">
+        <p>"Every Poem, Every Tongue"</p>
+      </div>
+      <div class="footer-col">
+        <h4>Navigate</h4>
+        <ul>
+          <li><a href="index.html">Home</a></li>
+          <li><a href="about.html">About</a></li>
+          <li><a href="translator.html">Translate</a></li>
+          <li><a href="contact.html">Contact</a></li>
+          <li><a href="feedback.html">Feedback</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Languages</h4>
+        <ul>
+          <li><a href="#">Persian / Farsi</a></li>
+          <li><a href="#">Urdu</a></li>
+          <li><a href="#">Arabic</a></li>
+          <li><a href="#">Hindi</a></li>
+          <li><a href="#">Punjabi + more</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p class="footer-copy">© 2026 TARJUMA</p>
+      <p class="footer-copy">BUILT WITH LOVE FOR POETRY</p>
+    </div>
+  </footer>
+
+  <script>
+    /* ═══════════════════════════════════════════════════════
+       TARJUMA — 100% FREE TRANSLATOR
+       Uses: MyMemory API (free, no key) + Tesseract.js OCR
+             + Web Speech API (built into every browser)
+       ═══════════════════════════════════════════════════════ */
+
+    // ── NAV ──────────────────────────────────────────
+    document.getElementById('hamburger').addEventListener('click', () =>
+      document.getElementById('navMenu').classList.toggle('open'));
+
+    /* ═══════════════════════════════════════════════════════════════
+       CURATED POETRY DATABASE — scholar-verified translations
+       Phonetics written so English speakers can mimic correctly.
+       ═══════════════════════════════════════════════════════════════ */
+    const POETRY_DB = {
+
+      rumi: {
+        lang: 'fa', langName: 'Persian / Farsi',
+        poet: 'Jalāl ad-Dīn Rumi', work: 'Masnavi, Book I',
+        lines: [
+          { original: '\u0628\u0634\u0646\u0648 \u0627\u06CC\u0646 \u0646\u06CC \u0686\u0648\u0646 \u0634\u06A9\u0627\u06CC\u062A \u0645\u06CC\u200C\u06A9\u0646\u062F', phonetic: 'Besh-NO een NEY chon she-KAA-yat mee-ko-NAD', meaning: 'Listen to the reed flute \u2014 how it tells a tale of separation' },
+          { original: '\u0627\u0632 \u062C\u062F\u0627\u06CC\u06CC\u200C\u0647\u0627 \u062D\u06A9\u0627\u06CC\u062A \u0645\u06CC\u200C\u06A9\u0646\u062F', phonetic: 'Az jo-DAA-ee-haa he-KAA-yat mee-ko-NAD', meaning: 'From the pain of parting it weaves its stories' },
+          { original: '\u06A9\u0632 \u0646\u06CC\u0633\u062A\u0627\u0646 \u062A\u0627 \u0645\u0631\u0627 \u0628\u0628\u0631\u06CC\u062F\u0647\u200C\u0627\u0646\u062F', phonetic: 'Kaz neys-TAAN taa ma-RAA bob-ree-DE-and', meaning: 'Since they cut me from the bed of reeds' },
+          { original: '\u062F\u0631 \u0646\u0641\u06CC\u0631\u0645 \u0645\u0631\u062F \u0648 \u0632\u0646 \u0646\u0627\u0644\u06CC\u062F\u0647\u200C\u0627\u0646\u062F', phonetic: 'Dar na-FEE-ram mard-o-ZAN naa-lee-DE-and', meaning: 'Man and woman alike have wept at my lament' }
+        ]
+      },
+
+      ghalib: {
+        lang: 'ur', langName: 'Urdu',
+        poet: 'Mirza Asadullah Khan Ghalib', work: 'Divan-e-Ghalib',
+        lines: [
+          { original: '\u06C1\u0632\u0627\u0631\u0648\u06BA \u062E\u0648\u0627\u06C1\u0634\u06CC\u06BA \u0627\u06CC\u0633\u06CC \u06A9\u06C1 \u06C1\u0631 \u062E\u0648\u0627\u06C1\u0634 \u067E\u06C1 \u062F\u0645 \u0646\u06A9\u0644\u06D2', phonetic: 'Ha-ZAA-ron KHWAA-hi-shen AY-si ke har KHWAA-hish pe dam NIK-le', meaning: 'Thousands of desires \u2014 each so intense that life itself might escape with every longing' },
+          { original: '\u0628\u06C1\u062A \u0646\u06A9\u0644\u06D2 \u0645\u06CC\u0631\u06D2 \u0627\u0631\u0645\u0627\u06BA \u0644\u06CC\u06A9\u0646 \u067E\u06BE\u0631 \u0628\u06BE\u06CC \u06A9\u0645 \u0646\u06A9\u0644\u06D2', phonetic: 'Ba-hut NIK-le me-RE ar-MAAN ley-KIN phir BHI kam NIK-le', meaning: 'Many of my wishes were fulfilled \u2014 yet they still felt too few' },
+          { original: '\u0688\u0631\u06D2 \u06A9\u06CC\u0648\u06BA \u0645\u06CC\u0631\u0627 \u0642\u0627\u062A\u0644 \u06A9\u06CC\u0627 \u0631\u06C1\u06D2 \u06AF\u0627 \u0627\u0633 \u06A9\u0627', phonetic: 'Da-RE kyon ME-ra KAA-til kyaa ra-HE ga us KA', meaning: 'Why should my killer fear? What will become of him?' },
+          { original: '\u0648\u06C1 \u062E\u0648\u0646 \u062C\u0648 \u0686\u0634\u0645\u0650 \u062A\u0631 \u0633\u06D2 \u0639\u0645\u0631 \u0628\u06BE\u0631 \u06CC\u0648\u06BA \u06C1\u06CC \u0628\u06C1 \u0646\u06A9\u0644\u06D2', phonetic: 'Woh khoon jo CHASH-me-tar se OM-r bhar YOON hi ba NIK-le', meaning: 'That blood which flowed from weeping eyes throughout a lifetime \u2014 just like that' }
+        ]
+      },
+
+      bulleh: {
+        lang: 'pa', langName: 'Punjabi',
+        poet: 'Bulleh Shah', work: 'Kafian',
+        lines: [
+          { original: '\u0A2C\u0A41\u0A71\u0A32\u0A4D\u0A39\u0A3E! \u0A15\u0A40 \u0A1C\u0A3E\u0A23\u0A3E\u0A02 \u0A2E\u0A48\u0A02 \u0A15\u0A4C\u0A23', phonetic: 'BUL-lha! Kee JAA-naan main KAON', meaning: 'Bullha! What do I know \u2014 who am I?' },
+          { original: '\u0A28\u0A3E \u0A2E\u0A48\u0A02 \u0A2E\u0A4B\u0A2E\u0A28 \u0A35\u0A3F\u0A71\u0A1A \u0A2E\u0A38\u0A40\u0A24\u0A3E\u0A02', phonetic: 'Naa main MO-man vich ma-SEE-taan', meaning: 'I am not the believer found inside mosques' },
+          { original: '\u0A28\u0A3E \u0A2E\u0A48\u0A02 \u0A35\u0A3F\u0A71\u0A1A \u0A15\u0A41\u0A2B\u0A3C\u0A30 \u0A26\u0A40\u0A06\u0A02 \u0A30\u0A40\u0A24\u0A3E\u0A02', phonetic: 'Naa main vich KU-far dee-AAN REE-taan', meaning: 'Nor am I the pagan lost in infidel customs' },
+          { original: '\u0A28\u0A3E \u0A2E\u0A48\u0A02 \u0A2A\u0A3E\u0A15\u0A3E\u0A02 \u0A35\u0A3F\u0A71\u0A1A \u0A2A\u0A32\u0A40\u0A24\u0A3E\u0A02', phonetic: 'Naa main PAA-kaan vich pa-LEE-taan', meaning: 'I am neither pure among the pure, nor impure among the impure' },
+          { original: '\u0A2C\u0A41\u0A71\u0A32\u0A4D\u0A39\u0A3E! \u0A15\u0A40 \u0A1C\u0A3E\u0A23\u0A3E\u0A02 \u0A2E\u0A48\u0A02 \u0A15\u0A4C\u0A23', phonetic: 'BUL-lha! Kee JAA-naan main KAON', meaning: 'Bullha! What do I know \u2014 who am I?' }
+        ]
+      },
+
+      kabir: {
+        lang: 'hi', langName: 'Hindi',
+        poet: 'Kabir Das', work: 'Dohas',
+        lines: [
+          { original: '\u092E\u093E\u091F\u0940 \u0915\u0939\u0947 \u0915\u0941\u092E\u094D\u0939\u093E\u0930 \u0938\u0947, \u0924\u0942 \u0915\u094D\u092F\u093E \u0930\u094C\u0902\u0926\u0947 \u092E\u094B\u092F', phonetic: 'MAA-tee KA-he kum-HAAR se, tu kyaa ROWN-de MOY', meaning: 'The clay says to the potter: "Why do you trample me?"' },
+          { original: '\u090F\u0915 \u0926\u093F\u0928 \u0910\u0938\u093E \u0906\u090F\u0917\u093E, \u092E\u0948\u0902 \u0930\u094C\u0902\u0926\u0942\u0902\u0917\u0940 \u0924\u094B\u092F', phonetic: 'EK din AI-sa AA-ye-ga, main ROWN-doon-gee TOY', meaning: '"One day will come when I shall trample you"' }
+        ]
+      },
+
+      hafez: {
+        lang: 'fa', langName: 'Persian / Farsi',
+        poet: 'Khwāja Hāfez Shirazi', work: 'Divan-e-Hafez, Ghazal 1',
+        lines: [
+          { original: '\u0627\u0644\u0627 \u06CC\u0627 \u0627\u06CC\u0647\u0627 \u0627\u0644\u0633\u0627\u0642\u06CC \u0627\u062F\u0631 \u06A9\u0623\u0633\u0627\u064B \u0648 \u0646\u0627\u0648\u0644\u0647\u0627', phonetic: 'A-LAA yaa AY-yu-has-SAA-qi, A-dir KA-san wa NAA-wil-haa', meaning: 'Come, O cupbearer! Pass the cup and offer it forth' },
+          { original: '\u06A9\u0647 \u0639\u0634\u0642 \u0622\u0633\u0627\u0646 \u0646\u0645\u0648\u062F \u0627\u0648\u0644 \u0648\u0644\u06CC \u0627\u0641\u062A\u0627\u062F \u0645\u0634\u06A9\u0644\u200C\u0647\u0627', phonetic: 'Ke ESH-q AA-saan ne-MOOD av-VAL, va-LEE of-TAAD mosh-KEL-haa', meaning: 'For love seemed easy at first \u2014 but then the difficulties came' }
+        ]
+      },
+
+      mirabai: {
+        lang: 'hi', langName: 'Hindi (Braj Bhasha)',
+        poet: 'Mirabai', work: 'Bhajans',
+        lines: [
+          { original: '\u092E\u0947\u0930\u0947 \u0924\u094B \u0917\u093F\u0930\u093F\u0927\u0930 \u0917\u094B\u092A\u093E\u0932, \u0926\u0942\u0938\u0930\u094B \u0928 \u0915\u094B\u0908', phonetic: 'ME-re to GIR-i-dhar go-PAAL, DOO-sro na KO-ee', meaning: 'My only beloved is Giridhar Gopal \u2014 there is no other for me' },
+          { original: '\u091C\u093E\u0915\u0947 \u0938\u093F\u0930 \u092E\u094B\u0930 \u092E\u0941\u0915\u0941\u091F, \u092E\u0947\u0930\u094B \u092A\u0924\u093F \u0938\u094B\u0908', phonetic: 'JAA-ke sir MOR mu-KUT, ME-ro PA-ti SO-ee', meaning: 'He who wears the peacock crown \u2014 he alone is my lord' }
+        ]
+      }
+
+    };
+
+    // Render curated poem instantly (no API call)
+    function renderCuratedPoem(poem) {
+      const resArea = document.getElementById('resultsArea');
+      currentLang = poem.lang;
+      allOriginals = poem.lines.map(l => l.original);
+
+      document.getElementById('detectedLang').textContent = '\uD83C\uDF10 ' + poem.langName;
+      document.getElementById('errorMsg').style.display = 'none';
+
+      // Show poet credit banner
+      resArea.innerHTML =
+        '<div style="background:rgba(139,105,20,0.08);border-left:3px solid var(--gold,#8b6914);padding:0.75rem 1rem;margin-bottom:1.2rem;font-family:IM Fell English,serif;font-size:0.9rem;color:var(--ink-soft,#3d3020);">' +
+        '\u2015 <em>' + escHtml(poem.poet) + '</em>, <span style="opacity:0.65">' + escHtml(poem.work) + '</span></div>';
+
+      poem.lines.forEach((line, idx) => {
+        const card = document.createElement('div');
+        card.className = 'poem-line-card';
+        card.innerHTML =
+          '<p class="line-label">ORIGINAL</p>' +
+          '<p class="line-original">' + escHtml(line.original) + '</p>' +
+          '<p class="line-label">PRONUNCIATION</p>' +
+          '<p class="line-phonetic">' + escHtml(line.phonetic) + '</p>' +
+          '<div class="listen-row"><button class="listen-btn" id="lb' + idx + '">' + spkIcon() + ' Listen</button></div>' +
+          '<p class="line-label" style="margin-top:0.5rem;">MEANING</p>' +
+          '<p class="line-translation">' + escHtml(line.meaning) + '</p>';
+        resArea.appendChild(card);
+        const orig = line.original, lc = poem.lang;
+        document.getElementById('lb' + idx).addEventListener('click', function () { speakText(orig, lc, this); });
+      });
+
+      document.getElementById('ttsBar').style.display = 'flex';
+      loadVoices(poem.lang);
+    }
+
+    // ── LOAD EXAMPLE ──────────────────────────────────
+    function loadExample(key) {
+      const poem = POETRY_DB[key];
+      if (!poem) return;
+      switchTab('text');
+      document.getElementById('poemInput').value = poem.lines.map(l => l.original).join('\n');
+      document.getElementById('langSelect').value = poem.lang;
+      updateCharCount();
+      renderCuratedPoem(poem);
+    }
+
+    // ── TABS ──────────────────────────────────────────
+    let currentTab = 'text';
+    let photoText = '';    // OCR result
+
+    function switchTab(tab) {
+      currentTab = tab;
+      document.getElementById('tabText').classList.toggle('active', tab === 'text');
+      document.getElementById('tabPhoto').classList.toggle('active', tab === 'photo');
+      document.getElementById('textMode').style.display = tab === 'text' ? 'block' : 'none';
+      document.getElementById('photoMode').style.display = tab === 'photo' ? 'block' : 'none';
+      updateCharCount();
+    }
+
+    const poemInput = document.getElementById('poemInput');
+    poemInput.addEventListener('input', updateCharCount);
+
+    function updateCharCount() {
+      const el = document.getElementById('charCount');
+      if (currentTab === 'text') {
+        const n = poemInput.value.length;
+        el.textContent = n + ' character' + (n !== 1 ? 's' : '');
+      } else {
+        el.textContent = photoText ? 'Text extracted ✓' : 'No image yet';
+      }
+    }
+
+    // ── PHOTO / OCR ───────────────────────────────────
+    function onDragOver(e) { e.preventDefault(); document.getElementById('dropZone').classList.add('dragging'); }
+    function onDragLeave() { document.getElementById('dropZone').classList.remove('dragging'); }
+    function onDrop(e) {
+      e.preventDefault();
+      document.getElementById('dropZone').classList.remove('dragging');
+      const f = e.dataTransfer.files[0];
+      if (f && f.type.startsWith('image/')) handleFileSelect(f);
+    }
+
+    function handleFileSelect(file) {
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        renderPhotoPreview(ev.target.result, file.name);
+        runOCR(ev.target.result);
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function renderPhotoPreview(dataUrl, name) {
+      document.getElementById('dropZone').style.display = 'none';
+      const wrap = document.getElementById('photoPreview');
+      wrap.style.display = 'block';
+      wrap.innerHTML =
+        '<div class="photo-preview-wrap">' +
+        '<img src="' + dataUrl + '" alt="poem">' +
+        '<button class="remove-photo" onclick="clearPhoto()">✕</button>' +
+        '</div>' +
+        '<p class="photo-name">' + escHtml(name) + '</p>';
+    }
+
+    async function runOCR(dataUrl) {
+      const prog = document.getElementById('ocrProgress');
+      const bar = document.getElementById('ocrBar');
+      const label = document.getElementById('ocrLabel');
+      photoText = '';
+      prog.style.display = 'block';
+      label.textContent = 'Reading text from image…';
+      bar.style.width = '0%';
+
+      try {
+        const result = await Tesseract.recognize(dataUrl, 'ara+fas+urd+hin+pan+eng', {
+          logger: m => {
+            if (m.status === 'recognizing text') {
+              const pct = Math.round((m.progress || 0) * 100);
+              bar.style.width = pct + '%';
+              label.textContent = 'Reading… ' + pct + '%';
+            }
+          }
+        });
+
+        photoText = result.data.text.trim();
+        label.textContent = photoText
+          ? '✓ Text extracted — press Translate'
+          : 'Could not read text. Try a clearer image or type the poem manually.';
+        bar.style.width = '100%';
+
+        // Pre-fill the text area so user can verify / edit
+        if (photoText) {
+          poemInput.value = photoText;
+        }
+        updateCharCount();
+      } catch (err) {
+        label.textContent = 'OCR failed. Please type the poem manually.';
+        prog.style.display = 'none';
+      }
+    }
+
+    function clearPhoto() {
+      photoText = '';
+      document.getElementById('photoPreview').style.display = 'none';
+      document.getElementById('dropZone').style.display = 'flex';
+      document.getElementById('ocrProgress').style.display = 'none';
+      document.getElementById('photoFileInput').value = '';
+      poemInput.value = '';
+      updateCharCount();
+    }
+
+    // ── TTS ───────────────────────────────────────────
+    let voices = [];
+    let allOriginals = [];   // original-script lines for speaking
+    let currentLang = 'ar'; // BCP-47 lang code for current poem
+    let currentBtn = null;
+
+    // Map our lang codes to BCP-47 for the speech engine
+    const LANG_BCP47 = {
+      ar: 'ar-SA', fa: 'fa-IR', ur: 'ur-PK', pa: 'pa-IN',
+      hi: 'hi-IN', sa: 'hi-IN', tr: 'tr-TR', zh: 'zh-CN',
+      ja: 'ja-JP', ko: 'ko-KR', ru: 'ru-RU', el: 'el-GR',
+      la: 'it-IT', es: 'es-ES', fr: 'fr-FR', de: 'de-DE',
+      it: 'it-IT', pt: 'pt-PT'
+    };
+
+    function loadVoices(langCode) {
+      voices = window.speechSynthesis.getVoices();
+      const sel = document.getElementById('voiceSelect');
+      const bcp = LANG_BCP47[langCode] || langCode;
+      const base = bcp.split('-')[0]; // e.g. "ar" from "ar-SA"
+
+      sel.innerHTML = '';
+
+      // Prefer voices matching the poem language, fall back to all voices
+      const matched = voices.filter(v => v.lang.startsWith(base));
+      const pool = matched.length ? matched : voices;
+
+      pool.forEach(v => {
+        const o = document.createElement('option');
+        o.value = voices.indexOf(v);
+        o.textContent = v.name.replace('Google ', '').replace('Microsoft ', '').slice(0, 32)
+          + (v.lang ? ' (' + v.lang + ')' : '');
+        sel.appendChild(o);
+      });
+
+      // Auto-select first match
+      if (matched.length) sel.value = voices.indexOf(matched[0]);
+    }
+
+    if (typeof speechSynthesis !== 'undefined') {
+      speechSynthesis.onvoiceschanged = () => loadVoices(currentLang);
+      loadVoices(currentLang);
+    }
+
+    function getVoice() { return voices[parseInt(document.getElementById('voiceSelect').value)] || null; }
+    function getSpeed() { return parseFloat(document.getElementById('speedSelect').value) || 1.0; }
+
+    function speakText(originalLine, langCode, btn) {
+      if (!window.speechSynthesis) return;
+      window.speechSynthesis.cancel();
+      if (currentBtn) { currentBtn.classList.remove('speaking'); currentBtn.innerHTML = spkIcon() + ' Listen'; }
+      if (currentBtn === btn) { currentBtn = null; return; }
+
+      const u = new SpeechSynthesisUtterance(originalLine);
+      u.lang = LANG_BCP47[langCode] || langCode; // ← KEY FIX: tell browser what language
+      u.voice = getVoice();
+      u.rate = getSpeed();
+      u.pitch = 1;
+
+      btn.classList.add('speaking');
+      btn.innerHTML = spkIcon() + ' Speaking…';
+      currentBtn = btn;
+
+      u.onend = u.onerror = () => {
+        btn.classList.remove('speaking');
+        btn.innerHTML = spkIcon() + ' Listen';
+        if (currentBtn === btn) currentBtn = null;
+      };
+      window.speechSynthesis.speak(u);
+    }
+
+    function speakAll() {
+      if (!window.speechSynthesis || !allOriginals.length) return;
+      window.speechSynthesis.cancel();
+      if (currentBtn) { currentBtn.classList.remove('speaking'); currentBtn = null; }
+
+      // Speak each line as a separate utterance so lang is set correctly
+      const btn = document.getElementById('listenAllBtn');
+      btn.innerHTML = '⏹ Stop';
+
+      let i = 0;
+      function speakNext() {
+        if (i >= allOriginals.length) {
+          btn.innerHTML = '▶ Full Poem';
+          btn.onclick = speakAll;
+          return;
+        }
+        const u = new SpeechSynthesisUtterance(allOriginals[i]);
+        u.lang = LANG_BCP47[currentLang] || currentLang;
+        u.voice = getVoice();
+        u.rate = getSpeed();
+        u.pitch = 1;
+        u.onend = () => { i++; speakNext(); };
+        u.onerror = () => { i++; speakNext(); };
+        window.speechSynthesis.speak(u);
+      }
+
+      btn.onclick = () => {
+        window.speechSynthesis.cancel();
+        btn.innerHTML = '▶ Full Poem';
+        btn.onclick = speakAll;
+      };
+      speakNext();
+    }
+
+    function spkIcon() {
+      return '<svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 7.97v8.05c1.48-.73 2.5-2.25 2.5-4.02z"/></svg>';
+    }
+
+    // ── ROMANIZATION ──────────────────────────────────
+    // Lightweight character-map based romanization for major scripts
+    function romanize(text, langCode) {
+      if (!text) return '';
+
+      // Arabic / Persian / Urdu — map common letters
+      const arabicMap = {
+        'ا': 'a', 'أ': 'a', 'إ': 'i', 'آ': 'aa', 'ب': 'b', 'پ': 'p', 'ت': 't', 'ث': 's', 'ج': 'j',
+        'چ': 'ch', 'ح': 'h', 'خ': 'kh', 'د': 'd', 'ذ': 'z', 'ر': 'r', 'ز': 'z', 'ژ': 'zh', 'س': 's',
+        'ش': 'sh', 'ص': 's', 'ض': 'z', 'ط': 't', 'ظ': 'z', 'ع': '', 'غ': 'gh', 'ف': 'f', 'ق': 'q',
+        'ک': 'k', 'ك': 'k', 'گ': 'g', 'ل': 'l', 'م': 'm', 'ن': 'n', 'و': 'v', 'ه': 'h', 'ی': 'i',
+        'ي': 'i', 'ے': 'e', 'ہ': 'h', 'ں': 'n', 'ق': 'q', 'ئ': 'y', 'ء': '', 'ة': 'a',
+        '\u0650': 'i', '\u064E': 'a', '\u064F': 'u', '\u0652': '', '\u0651': '',
+        '\u0640': '', '\u200C': ' ', '\u200D': ''
+      };
+
+      // Devanagari (Hindi/Sanskrit)
+      const devaMap = {
+        'अ': 'a', 'आ': 'aa', 'इ': 'i', 'ई': 'ii', 'उ': 'u', 'ऊ': 'uu', 'ए': 'e', 'ऐ': 'ai',
+        'ओ': 'o', 'औ': 'au', 'क': 'k', 'ख': 'kh', 'ग': 'g', 'घ': 'gh', 'च': 'ch', 'छ': 'chh',
+        'ज': 'j', 'झ': 'jh', 'ट': 't', 'ठ': 'th', 'ड': 'd', 'ढ': 'dh', 'ण': 'n', 'त': 't',
+        'थ': 'th', 'द': 'd', 'ध': 'dh', 'न': 'n', 'प': 'p', 'फ': 'ph', 'ब': 'b', 'भ': 'bh',
+        'म': 'm', 'य': 'y', 'र': 'r', 'ल': 'l', 'व': 'v', 'श': 'sh', 'ष': 'sh', 'स': 's',
+        'ह': 'h', 'ा': 'aa', 'ि': 'i', 'ी': 'ii', 'ु': 'u', 'ू': 'uu', 'े': 'e', 'ै': 'ai',
+        'ो': 'o', 'ौ': 'au', 'ं': 'n', 'ः': 'h', '्': ''
+      };
+
+      // Gurmukhi (Punjabi)
+      const gurMap = {
+        'ਅ': 'a', 'ਆ': 'aa', 'ਇ': 'i', 'ਈ': 'ii', 'ਉ': 'u', 'ਊ': 'uu', 'ਏ': 'e', 'ਐ': 'ai',
+        'ਓ': 'o', 'ਔ': 'au', 'ਕ': 'k', 'ਖ': 'kh', 'ਗ': 'g', 'ਘ': 'gh', 'ਚ': 'ch', 'ਛ': 'chh',
+        'ਜ': 'j', 'ਝ': 'jh', 'ਟ': 't', 'ਠ': 'th', 'ਡ': 'd', 'ਢ': 'dh', 'ਣ': 'n', 'ਤ': 't',
+        'ਥ': 'th', 'ਦ': 'd', 'ਧ': 'dh', 'ਨ': 'n', 'ਪ': 'p', 'ਫ': 'ph', 'ਬ': 'b', 'ਭ': 'bh',
+        'ਮ': 'm', 'ਯ': 'y', 'ਰ': 'r', 'ਲ': 'l', 'ਵ': 'v', 'ਸ': 's', 'ਹ': 'h', 'ਾ': 'aa',
+        'ਿ': 'i', 'ੀ': 'ii', 'ੁ': 'u', 'ੂ': 'uu', 'ੇ': 'e', 'ੈ': 'ai', 'ੋ': 'o', 'ੌ': 'au',
+        'ੰ': 'n', 'ੱ': '', '਼': ''
+      };
+
+      let map = {};
+      if (['ar', 'fa', 'ur'].includes(langCode)) map = arabicMap;
+      else if (['hi', 'sa'].includes(langCode)) map = devaMap;
+      else if (langCode === 'pa') map = gurMap;
+      else return text; // Latin-script languages don't need romanization
+
+      let result = '';
+      for (const ch of text) {
+        result += (map[ch] !== undefined) ? map[ch] : ch;
+      }
+      // Clean up: collapse spaces, remove stray punctuation artifacts
+      return result.replace(/\s+/g, ' ').trim();
+    }
+
+    // ── ROMANIZATION ─────────────────────────────────
+    // Syllable-aware character maps for phonetic hints
+    function romanize(text, langCode) {
+      if (!text) return '';
+      const arabicMap = {
+        '\u0627': 'a', '\u0623': 'a', '\u0625': 'i', '\u0622': 'aa', '\u0628': 'b', '\u067E': 'p', '\u062A': 't', '\u062B': 's', '\u062C': 'j',
+        '\u0686': 'ch', '\u062D': 'h', '\u062E': 'kh', '\u062F': 'd', '\u0630': 'z', '\u0631': 'r', '\u0632': 'z', '\u0698': 'zh', '\u0633': 's',
+        '\u0634': 'sh', '\u0635': 's', '\u0636': 'z', '\u0637': 't', '\u0638': 'z', '\u0639': '', '\u063A': 'gh', '\u0641': 'f', '\u0642': 'q',
+        '\u06A9': 'k', '\u0643': 'k', '\u06AF': 'g', '\u0644': 'l', '\u0645': 'm', '\u0646': 'n', '\u0648': 'v', '\u0647': 'h', '\u06CC': 'ee',
+        '\u064A': 'ee', '\u06D2': 'e', '\u06C1': 'h', '\u06BA': 'n', '\u0626': 'y', '\u0621': '', '\u0629': 'a',
+        '\u0650': 'i', '\u064E': 'a', '\u064F': 'u', '\u0652': '', '\u0651': '', '\u0640': '', '\u200C': '-', '\u200D': ''
+      };
+      const devaMap = {
+        '\u0905': 'a', '\u0906': 'aa', '\u0907': 'i', '\u0908': 'ee', '\u0909': 'u', '\u090A': 'oo', '\u090F': 'e', '\u0910': 'ai',
+        '\u0913': 'o', '\u0914': 'au', '\u0915': 'k', '\u0916': 'kh', '\u0917': 'g', '\u0918': 'gh', '\u091A': 'ch', '\u091B': 'chh',
+        '\u091C': 'j', '\u091D': 'jh', '\u091F': 't', '\u0920': 'th', '\u0921': 'd', '\u0922': 'dh', '\u0923': 'n', '\u0924': 't',
+        '\u0925': 'th', '\u0926': 'd', '\u0927': 'dh', '\u0928': 'n', '\u092A': 'p', '\u092B': 'ph', '\u092C': 'b', '\u092D': 'bh',
+        '\u092E': 'm', '\u092F': 'y', '\u0930': 'r', '\u0932': 'l', '\u0935': 'v', '\u0936': 'sh', '\u0937': 'sh', '\u0938': 's',
+        '\u0939': 'h', '\u093E': 'aa', '\u093F': 'i', '\u0940': 'ee', '\u0941': 'u', '\u0942': 'oo', '\u0947': 'e', '\u0948': 'ai',
+        '\u094B': 'o', '\u094C': 'au', '\u0902': 'n', '\u0903': 'h', '\u094D': ''
+      };
+      const gurMap = {
+        '\u0A05': 'a', '\u0A06': 'aa', '\u0A07': 'i', '\u0A08': 'ee', '\u0A09': 'u', '\u0A0A': 'oo', '\u0A0F': 'e', '\u0A10': 'ai',
+        '\u0A13': 'o', '\u0A14': 'au', '\u0A15': 'k', '\u0A16': 'kh', '\u0A17': 'g', '\u0A18': 'gh', '\u0A1A': 'ch', '\u0A1B': 'chh',
+        '\u0A1C': 'j', '\u0A1D': 'jh', '\u0A1F': 't', '\u0A20': 'th', '\u0A21': 'd', '\u0A22': 'dh', '\u0A23': 'n', '\u0A24': 't',
+        '\u0A25': 'th', '\u0A26': 'd', '\u0A27': 'dh', '\u0A28': 'n', '\u0A2A': 'p', '\u0A2B': 'ph', '\u0A2C': 'b', '\u0A2D': 'bh',
+        '\u0A2E': 'm', '\u0A2F': 'y', '\u0A30': 'r', '\u0A32': 'l', '\u0A35': 'v', '\u0A38': 's', '\u0A39': 'h', '\u0A3E': 'aa',
+        '\u0A3F': 'i', '\u0A40': 'ee', '\u0A41': 'u', '\u0A42': 'oo', '\u0A47': 'e', '\u0A48': 'ai', '\u0A4B': 'o', '\u0A4C': 'au',
+        '\u0A70': 'n', '\u0A71': '', '\u0A3C': ''
+      };
+      let map = {};
+      if (['ar', 'fa', 'ur'].includes(langCode)) map = arabicMap;
+      else if (['hi', 'sa'].includes(langCode)) map = devaMap;
+      else if (langCode === 'pa') map = gurMap;
+      else return text;
+      let result = '';
+      for (const ch of text) result += (map[ch] !== undefined) ? map[ch] : ch;
+      return result.replace(/\s+/g, ' ').replace(/-+/g, '-').trim();
+    }
+
+    // ── TRANSLATE (custom poem input) ─────────────────
+    // Uses Google Translate's free unofficial endpoint — no key needed
+    async function translateLine(line, langCode) {
+      if (!line.trim()) return { translation: '', phonetic: '' };
+      const phonetic = romanize(line, langCode);
+      try {
+        // Google Translate free endpoint (unofficial but widely used)
+        const url = 'https://translate.googleapis.com/translate_a/single?client=gtx&sl='
+          + langCode + '&tl=en&dt=t&q=' + encodeURIComponent(line.trim());
+        const resp = await fetch(url);
+        const data = await resp.json();
+        // Response: [ [ [translated, original, ...], ... ], ... ]
+        const translation = data[0].map(seg => seg[0]).join('').trim();
+        return { translation: translation || line, phonetic };
+      } catch (e) {
+        return { translation: '(could not translate — check connection)', phonetic };
+      }
+    }
+
+    // ── CHECK IF INPUT MATCHES A CURATED POEM ─────────
+    function findCuratedMatch(rawText, langCode) {
+      for (const key of Object.keys(POETRY_DB)) {
+        const poem = POETRY_DB[key];
+        if (poem.lang !== langCode) continue;
+        const inputLines = rawText.split('\n').map(l => l.trim()).filter(Boolean);
+        const curatedLines = poem.lines.map(l => l.original.trim());
+        // Match if at least 1 input line exactly matches a curated line
+        const matches = inputLines.filter(il => curatedLines.includes(il));
+        if (matches.length >= Math.min(1, inputLines.length)) return poem;
+      }
+      return null;
+    }
+
+    // ── MAIN TRANSLATE ────────────────────────────────
+    async function translatePoem() {
+      const langCode = document.getElementById('langSelect').value;
+      const btn = document.getElementById('translateBtn');
+      const resArea = document.getElementById('resultsArea');
+      const errEl = document.getElementById('errorMsg');
+
+      errEl.style.display = 'none';
+      if (window.speechSynthesis) window.speechSynthesis.cancel();
+      allOriginals = [];
+
+      const rawText = poemInput.value.trim();
+
+      if (!rawText) {
+        showError(currentTab === 'photo'
+          ? 'Please upload a photo first and wait for the text to be extracted.'
+          : 'Please enter or paste a poem in the left panel first.');
+        return;
+      }
+      if (!langCode) { showError("Please select the poem's language from the dropdown."); return; }
+
+      // ── If matches a curated poem, use it directly ──
+      const curated = findCuratedMatch(rawText, langCode);
+      if (curated) {
+        renderCuratedPoem(curated);
+        return;
+      }
+
+      // ── Otherwise translate via Google Translate ──
+      const lines = rawText.split('\n').map(l => l.trim()).filter(l => l.length > 0);
+      if (!lines.length) { showError('No text lines found.'); return; }
+
+      btn.disabled = true;
+      btn.textContent = '\u29D7 Translating\u2026';
+      document.getElementById('ttsBar').style.display = 'none';
+      document.getElementById('detectedLang').textContent = '';
+      resArea.innerHTML =
+        '<div class="loading-wrap">' +
+        '<div class="loading-dots"><span></span><span></span><span></span></div>' +
+        '<p class="loading-msg">Translating ' + lines.length + ' line' + (lines.length > 1 ? 's' : '') + '\u2026</p>' +
+        '</div>';
+
+      const results = [];
+      for (let i = 0; i < lines.length; i++) {
+        btn.textContent = '\u29D7 Line ' + (i + 1) + ' of ' + lines.length + '\u2026';
+        try {
+          const r = await translateLine(lines[i], langCode);
+          results.push({ original: lines[i], phonetic: r.phonetic, translation: r.translation });
+        } catch (e) {
+          results.push({ original: lines[i], phonetic: romanize(lines[i], langCode), translation: '(translation unavailable)' });
+        }
+        if (i < lines.length - 1) await sleep(200);
+      }
+
+      const langNames = {
+        ar: 'Arabic', fa: 'Persian / Farsi', ur: 'Urdu', pa: 'Punjabi',
+        hi: 'Hindi', sa: 'Sanskrit', tr: 'Turkish', zh: 'Chinese',
+        ja: 'Japanese', ko: 'Korean', ru: 'Russian', el: 'Greek',
+        la: 'Latin', es: 'Spanish', fr: 'French', de: 'German', it: 'Italian', pt: 'Portuguese'
+      };
+      document.getElementById('detectedLang').textContent = '\uD83C\uDF10 ' + (langNames[langCode] || langCode);
+
+      currentLang = langCode;
+      allOriginals = results.map(r => r.original);
+      resArea.innerHTML = '';
+
+      results.forEach((r, idx) => {
+        const card = document.createElement('div');
+        card.className = 'poem-line-card';
+        const showPhonetic = r.phonetic && r.phonetic !== r.original;
+        card.innerHTML =
+          '<p class="line-label">ORIGINAL</p>' +
+          '<p class="line-original">' + escHtml(r.original) + '</p>' +
+          (showPhonetic ? '<p class="line-label">PRONUNCIATION</p><p class="line-phonetic">' + escHtml(r.phonetic) + '</p>' : '') +
+          '<div class="listen-row"><button class="listen-btn" id="lb' + idx + '">' + spkIcon() + ' Listen</button></div>' +
+          '<p class="line-label" style="margin-top:0.5rem;">MEANING</p>' +
+          '<p class="line-translation">' + escHtml(r.translation) + '</p>';
+        resArea.appendChild(card);
+        const origLine = r.original, lc = langCode;
+        document.getElementById('lb' + idx).addEventListener('click', function () { speakText(origLine, lc, this); });
+      });
+
+      document.getElementById('ttsBar').style.display = 'flex';
+      loadVoices(langCode);
+      btn.disabled = false;
+      btn.textContent = '\u2746 Translate';
+    }
+
+    // ── HELPERS ───────────────────────────────────────
+    function showError(msg) {
+      const el = document.getElementById('errorMsg');
+      el.textContent = msg;
+      el.style.display = 'block';
+      document.getElementById('translateBtn').disabled = false;
+      document.getElementById('translateBtn').textContent = '✦ Translate';
+      document.getElementById('resultsArea').innerHTML =
+        '<div class="result-placeholder">' +
+        '<div class="big-icon">🖋️</div>' +
+        '<p>Your poem will appear here —<br>original script, phonetic pronunciation,<br>English translation, and audio</p>' +
+        '</div>';
+    }
+
+    function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+    function escHtml(s) {
+      return String(s || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+  </script>
+  <script src="tarjuma.js"></script>
+  <script>initPage("translator");</script>
+</body>
+
+</html>

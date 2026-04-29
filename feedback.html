@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Feedback — Tarjuma</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+  <div class="cursor-dot" id="cursorDot"></div>
+  <div class="cursor-ring" id="cursorRing"></div>
+  <div class="page-transition" id="pageTransition"></div>
+
+  <nav class="site-nav scrolled" id="siteNav">
+    <a class="nav-logo" href="index.html"><img src="Logo.png" alt="Tarjuma" style="filter:none;"></a>
+    <ul class="nav-menu" id="navMenu">
+      <li><a href="index.html">Home</a></li>
+      <li><a href="about.html">About</a></li>
+      <li><a href="translator.html">Translate</a></li>
+      <li><a href="contact.html">Contact</a></li>
+      <li><a href="feedback.html" class="active">Feedback</a></li>
+    </ul>
+    <div class="nav-hamburger" id="hamburger"><span></span><span></span><span></span></div>
+  </nav>
+
+  <main class="fb-wrap">
+    <p class="section-label animate-in">Your Opinion Matters</p>
+    <h1 class="section-title animate-in delay-1" style="font-size:clamp(2.8rem,7vw,5.5rem);">
+      Share Your<br>Feedback
+    </h1>
+    <p class="animate-in delay-2"
+      style="font-family:'IM Fell English',serif; font-size:1.05rem; color:var(--ink-soft); line-height:1.75; margin-top:1rem; max-width:580px;">
+      I hope you enjoyed the website. Please take a moment to share your thoughts — your feedback shapes the future of
+      Tarjuma.
+    </p>
+
+    <div class="fb-panel animate-in delay-2">
+
+      <!-- FORM -->
+      <div id="formPanel">
+
+        <!-- About You -->
+        <div class="fb-section">
+          <p class="fb-section-title">✦ ABOUT YOU</p>
+          <div class="form-group">
+            <label class="form-label">YOUR NAME (optional)</label>
+            <input class="form-input" type="text" placeholder="e.g. Rumi Balkhi">
+          </div>
+          <div class="form-group">
+            <label class="form-label">YOU ARE A…</label>
+            <select class="form-select">
+              <option value="">Select…</option>
+              <option>Poetry enthusiast</option>
+              <option>Student</option>
+              <option>Writer / Poet</option>
+              <option>Educator</option>
+              <option>Language learner</option>
+              <option>Just curious</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Ratings -->
+        <div class="fb-section">
+          <p class="fb-section-title">✦ RATE YOUR EXPERIENCE</p>
+          <div class="form-group">
+            <label class="form-label">OVERALL IMPRESSION</label>
+            <div class="stars">
+              <input type="radio" name="ov" id="s5" value="5"><label for="s5">★</label>
+              <input type="radio" name="ov" id="s4" value="4"><label for="s4">★</label>
+              <input type="radio" name="ov" id="s3" value="3"><label for="s3">★</label>
+              <input type="radio" name="ov" id="s2" value="2"><label for="s2">★</label>
+              <input type="radio" name="ov" id="s1" value="1"><label for="s1">★</label>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">TRANSLATION ACCURACY</label>
+            <div class="range-wrap">
+              <input type="range" min="1" max="10" value="7"
+                oninput="document.getElementById('av').textContent=this.value">
+              <span class="range-val" id="av">7</span>
+            </div>
+            <div class="range-labels"><span>Poor</span><span>Excellent</span></div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">DESIGN & AESTHETIC</label>
+            <div class="range-wrap">
+              <input type="range" min="1" max="10" value="8"
+                oninput="document.getElementById('dv').textContent=this.value">
+              <span class="range-val" id="dv">8</span>
+            </div>
+            <div class="range-labels"><span>Poor</span><span>Excellent</span></div>
+          </div>
+        </div>
+
+        <!-- Features -->
+        <div class="fb-section">
+          <p class="fb-section-title">✦ FEATURES YOU'D LIKE</p>
+          <div class="check-grid">
+            <label class="check-item"><input type="checkbox"><span>Audio pronunciation</span></label>
+            <label class="check-item"><input type="checkbox"><span>More languages</span></label>
+            <label class="check-item"><input type="checkbox"><span>Save poems</span></label>
+            <label class="check-item"><input type="checkbox"><span>Community submissions</span></label>
+            <label class="check-item"><input type="checkbox"><span>Mobile app</span></label>
+            <label class="check-item"><input type="checkbox"><span>Scholar annotations</span></label>
+          </div>
+        </div>
+
+        <!-- Open text -->
+        <div class="fb-section">
+          <p class="fb-section-title">✦ YOUR WORDS</p>
+          <div class="form-group">
+            <label class="form-label">WHAT DID YOU LIKE MOST?</label>
+            <textarea class="form-textarea" placeholder="The phonetic guides were incredibly helpful…"></textarea>
+          </div>
+          <div class="form-group">
+            <label class="form-label">WHAT CAN WE IMPROVE?</label>
+            <textarea class="form-textarea" placeholder="I wish the translations were more poetic…"></textarea>
+          </div>
+          <div class="form-group">
+            <label class="form-label">WOULD YOU RECOMMEND TARJUMA?</label>
+            <select class="form-select">
+              <option>Definitely yes!</option>
+              <option>Probably yes</option>
+              <option>Not sure</option>
+              <option>Probably not</option>
+            </select>
+          </div>
+        </div>
+
+        <button class="fb-submit" onclick="submitFeedback()">SUBMIT FEEDBACK ✦</button>
+      </div>
+
+      <!-- THANK YOU -->
+      <div class="thank-you" id="thankYou">
+        <div class="ty-icon">🌸</div>
+        <h2 class="ty-title">Thank You</h2>
+        <p class="ty-text">
+          Your feedback is deeply valued. It will help Tarjuma<br>
+          become a better home for poetry lovers everywhere.
+        </p>
+        <a href="index.html" class="btn btn-ink"><span>← Back to Home</span></a>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-brand"><img src="Logo.png" alt="Tarjuma">
+        <p>"Every Poem, Every Tongue"</p>
+      </div>
+      <div class="footer-col">
+        <h4>Navigate</h4>
+        <ul>
+          <li><a href="index.html">Home</a></li>
+          <li><a href="about.html">About</a></li>
+          <li><a href="translator.html">Translate</a></li>
+          <li><a href="contact.html">Contact</a></li>
+          <li><a href="feedback.html">Feedback</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Languages</h4>
+        <ul>
+          <li><a href="#">Persian / Farsi</a></li>
+          <li><a href="#">Urdu</a></li>
+          <li><a href="#">Arabic</a></li>
+          <li><a href="#">Hindi</a></li>
+          <li><a href="#">Punjabi + more</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p class="footer-copy">© 2026 TARJUMA</p>
+      <p class="footer-copy">BUILT WITH LOVE FOR POETRY</p>
+    </div>
+  </footer>
+
+  <script src="tarjuma.js"></script>
+  <script>
+    initPage('feedback');
+    function submitFeedback() {
+      document.getElementById('formPanel').style.display = 'none';
+      document.getElementById('thankYou').style.display = 'block';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  </script>
+</body>
+
+</html>
